@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FBU 14 HSE Case - Interactive Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        oilgold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                        },
+                        hsesafe: '#10b981', // Emerald for safe
+                        hsecaution: '#f59e0b', // Amber for warning
+                        hsedanger: '#ef4444', // Red for stop/danger
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        .font-ar { font-family: 'Cairo', sans-serif; }
+        .font-en { font-family: 'Inter', sans-serif; }
+        
+        /* Smooth transitions */
+        .transition-all-300 {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-ar transition-all-300 overflow-x-hidden selection:bg-oilgold-600 selection:text-white">
+
+    <!-- Top Banner & Language Switcher -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logo and Company Name -->
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <div class="p-2.5 bg-gradient-to-br from-oilgold-600 to-amber-700 rounded-xl shadow-lg shadow-oilgold-900/20">
+                    <i class="fa-solid fa-helmet-safety text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-oilgold-400 to-amber-300 bg-clip-text text-transparent" id="app-company-name">
+                        شركة شليم النفطية ش.م.ع.م
+                    </h1>
+                    <p class="text-xs text-slate-400 font-semibold" id="app-sub-title">
+                        ملف الصحة والسلامة والبيئة - جهاز صيانة الآبار FBU-14
+                    </p>
+                </div>
+            </div>
+
+            <!-- Language Switcher & Creator Info -->
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex flex-col text-left items-end">
+                    <span class="text-xs text-slate-500 uppercase tracking-widest font-semibold" id="label-designed-by">تم التطوير والتصميم بواسطة</span>
+                    <span class="text-sm font-bold text-oilgold-400" id="designer-name">ماجد المحرمي</span>
+                </div>
+                
+                <button onclick="toggleLanguage()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 hover:border-oilgold-500 hover:text-oilgold-400 transition-all duration-200 shadow-sm text-sm font-semibold">
+                    <i class="fa-solid fa-globe"></i>
+                    <span id="lang-btn-text">English</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Welcome Hero Section -->
+        <section class="mb-8 p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-800 relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-40 h-40 bg-oilgold-600/10 rounded-full blur-3xl"></div>
+            <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-emerald-600/10 rounded-full blur-3xl"></div>
+            
+            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-oilgold-500/10 text-oilgold-400 border border-oilgold-500/20" id="badge-hse">ملخص الحالة التشغيلية للسلامة</span>
+                    <h2 class="text-2xl sm:text-3xl font-black mt-3 text-slate-50" id="hero-title">جهاز إصلاح وصيانة الآبار FBU-14</h2>
+                    <p class="text-slate-400 mt-2 text-sm max-w-2xl leading-relaxed" id="hero-desc">
+                        نظام تفاعلي متكامل يستعرض وثيقة الصحة والسلامة والبيئة بما يشمل إدارة المخاطر الكبرى، العمليات المتزامنة (SIMOPS)، مخططات ربطة العنق للتحكم، ومصفوفة السماح بالعمليات لضمان حماية الأرواح والممتلكات وحماية بيئة العمل بحقول النفط.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-4">
+                    <div class="px-5 py-3 rounded-xl bg-slate-950 border border-slate-800/80 min-w-[130px]">
+                        <span class="block text-xs text-slate-500" id="stat-lti-label">أيام بدون إصابات مقعدة</span>
+                        <span class="text-2xl font-black text-emerald-400">3,240</span>
+                    </div>
+                    <div class="px-5 py-3 rounded-xl bg-slate-950 border border-slate-800/80 min-w-[130px]">
+                        <span class="block text-xs text-slate-500" id="stat-tri-label">معدل الحوادث المسجلة</span>
+                        <span class="text-2xl font-black text-emerald-400">0.00</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex flex-wrap gap-2 mb-8 border-b border-slate-800/60 pb-3" aria-label="Tabs">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2.5 rounded-lg font-bold text-sm transition-all duration-200 flex items-center gap-2 bg-oilgold-600 text-white">
+                <i class="fa-solid fa-chart-line"></i>
+                <span id="tab-label-dashboard">لوحة التحكم والمعدات</span>
+            </button>
+            <button onclick="switchTab('hemp')" id="tab-hemp" class="tab-btn px-4 py-2.5 rounded-lg font-bold text-sm transition-all duration-200 flex items-center gap-2 text-slate-400 hover:text-slate-100 hover:bg-slate-900">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span id="tab-label-hemp">سجل المخاطر HEMP</span>
+            </button>
+            <button onclick="switchTab('bowtie')" id="tab-bowtie" class="tab-btn px-4 py-2.5 rounded-lg font-bold text-sm transition-all duration-200 flex items-center gap-2 text-slate-400 hover:text-slate-100 hover:bg-slate-900">
+                <i class="fa-solid fa-bezier-curve"></i>
+                <span id="tab-label-bowtie">مخطط ربطة العنق Bow Tie</span>
+            </button>
+            <button onclick="switchTab('mopo')" id="tab-mopo" class="tab-btn px-4 py-2.5 rounded-lg font-bold text-sm transition-all duration-200 flex items-center gap-2 text-slate-400 hover:text-slate-100 hover:bg-slate-900">
+                <i class="fa-solid fa-table-cells"></i>
+                <span id="tab-label-mopo">مصفوفة العمليات MOPO</span>
+            </button>
+            <button onclick="switchTab('emergency')" id="tab-emergency" class="tab-btn px-4 py-2.5 rounded-lg font-bold text-sm transition-all duration-200 flex items-center gap-2 text-slate-400 hover:text-slate-100 hover:bg-slate-900">
+                <i class="fa-solid fa-kit-medical"></i>
+                <span id="tab-label-emergency">الاستجابة للطوارئ</span>
+            </button>
+        </nav>
+
+        <!-- ================= TAB: DASHBOARD OVERVIEW ================= -->
+        <div id="content-dashboard" class="tab-content block space-y-8 animate-fadeIn">
+            
+            <!-- Quick Cards Specifications of FBU 14 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: Hoist Specs -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 relative overflow-hidden">
+                    <div class="absolute right-3 bottom-3 opacity-5 text-6xl text-oilgold-500"><i class="fa-solid fa-truck-ramp-box"></i></div>
+                    <h3 class="text-lg font-extrabold text-slate-200 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-wrench text-oilgold-500"></i>
+                        <span id="card-specs-title">مواصفات جهاز صيانة الآبار</span>
+                    </h3>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-400" id="spec-capacity-lbl">قدرة السحب والحمل</span><span class="font-bold text-oilgold-400">150 Ton (300,000 lbs)</span></li>
+                        <li class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-400" id="spec-mast-lbl">ارتفاع الصاري</span><span class="font-bold text-slate-200">108 ft (Telescopic)</span></li>
+                        <li class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-400" id="spec-drawworks-lbl">آلة السحب الأساسية</span><span class="font-bold text-slate-200">750 Horsepower</span></li>
+                        <li class="flex justify-between pb-1"><span class="text-slate-400" id="spec-bop-lbl">مانع الاندفاع المزدوج</span><span class="font-bold text-slate-200">11" - 5,000 PSI Double Ram</span></li>
+                    </ul>
+                </div>
+
+                <!-- Card 2: Operating Context -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 relative overflow-hidden">
+                    <div class="absolute right-3 bottom-3 opacity-5 text-6xl text-oilgold-500"><i class="fa-solid fa-tree-city"></i></div>
+                    <h3 class="text-lg font-extrabold text-slate-200 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-industry text-oilgold-500"></i>
+                        <span id="card-context-title">بيئة وسياق العمليات</span>
+                    </h3>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-400" id="ctx-field-lbl">الحقل الرئيسي للعمليات</span><span class="font-bold text-slate-200" id="ctx-field-val">حقل نمر / حقل بهجة</span></li>
+                        <li class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-400" id="ctx-fluid-lbl">نوع سوائل الآبار</span><span class="font-bold text-slate-200" id="ctx-fluid-val">نفط ثقيل، ماء مصاحب، غاز كبريتيد الهيدروجين</span></li>
+                        <li class="flex justify-between border-b border-slate-800/80 pb-2"><span class="text-slate-400" id="ctx-simops-lbl">طبيعة العمليات المتزامنة</span><span class="font-bold text-amber-400" id="ctx-simops-val">حقن بخار نشط / آبار إنتاج متجاورة</span></li>
+                        <li class="flex justify-between pb-1"><span class="text-slate-400" id="ctx-h2s-lbl">تصنيف كبريتيد الهيدروجين</span><span class="font-bold text-red-400">Class 1 & 2 H2S Hazard</span></li>
+                    </ul>
+                </div>
+
+                <!-- Card 3: Critical Critical Controls (Safety Barriers) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 relative overflow-hidden">
+                    <div class="absolute right-3 bottom-3 opacity-5 text-6xl text-emerald-500"><i class="fa-solid fa-shield-heart"></i></div>
+                    <h3 class="text-lg font-extrabold text-slate-200 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                        <span id="card-barriers-title">أهم حواجز الأمان الحرجة</span>
+                    </h3>
+                    <ul class="space-y-3.5 text-xs sm:text-sm">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i> <span id="bar-ptw">نظام تصاريح العمل الإلكتروني المتكامل</span></li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i> <span id="bar-gas">أجهزة الكشف المستمر عن غاز كبريتيد الهيدروجين</span></li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i> <span id="bar-torque">التحقق اليومي من عزم شد حبال الصاري</span></li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i> <span id="bar-esd">نظام الإغلاق الطارئ للآبار المجاورة</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Interactive Hoist Anatomy Map -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <div class="mb-6">
+                    <h3 class="text-xl font-extrabold text-slate-100" id="anatomy-title">المخطط التفاعلي لمعدات السلامة بجهاز صيانة الآبار FBU-14</h3>
+                    <p class="text-sm text-slate-400 mt-1" id="anatomy-subtitle">اضغط على أي جزء ملون من المعدات لاستكشاف تدابير السلامة المرتبطة بها والمعايير الواجب تطبيقها</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Anatomy SVG Illustration Column -->
+                    <div class="lg:col-span-5 flex justify-center bg-slate-950 p-6 rounded-xl border border-slate-800 relative">
+                        <!-- Custom interactive rig drawing (Minimalist, functional SVG vector layout) -->
+                        <svg class="w-full max-w-[340px] h-[480px]" viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Sky/Grid lines background -->
+                            <line x1="20" y1="0" x2="20" y2="300" stroke="#1e293b" stroke-width="0.5" />
+                            <line x1="100" y1="0" x2="100" y2="300" stroke="#1e293b" stroke-width="0.5" stroke-dasharray="2 2" />
+                            <line x1="180" y1="0" x2="180" y2="300" stroke="#1e293b" stroke-width="0.5" />
+                            <line x1="0" y1="260" x2="200" y2="260" stroke="#1e293b" stroke-width="1" />
+
+                            <!-- 1. GUY LINES / حبال الشد (Interactive Element) -->
+                            <g class="cursor-pointer group" onclick="selectAnatomy('guylines')">
+                                <line x1="100" y1="60" x2="20" y2="260" stroke="#f59e0b" stroke-width="2.5" class="hover:stroke-amber-400 transition-colors" />
+                                <line x1="100" y1="60" x2="180" y2="260" stroke="#f59e0b" stroke-width="2.5" class="hover:stroke-amber-400 transition-colors" />
+                                <circle cx="20" cy="260" r="6" fill="#f59e0b" class="group-hover:fill-amber-300" />
+                                <circle cx="180" cy="260" r="6" fill="#f59e0b" class="group-hover:fill-amber-300" />
+                                <text x="18" y="250" fill="#f59e0b" font-size="7" font-weight="bold" class="font-en">1</text>
+                            </g>
+
+                            <!-- 2. MAST / الصاري الهيكلي (Interactive Element) -->
+                            <g class="cursor-pointer group" onclick="selectAnatomy('mast')">
+                                <rect x="94" y="40" width="12" height="180" fill="#334155" stroke="#f59e0b" stroke-width="1.5" class="group-hover:stroke-amber-400 group-hover:fill-slate-700 transition-colors" />
+                                <!-- Internal cross lattices -->
+                                <line x1="94" y1="50" x2="106" y2="70" stroke="#64748b" stroke-width="1" />
+                                <line x1="106" y1="50" x2="94" y2="70" stroke="#64748b" stroke-width="1" />
+                                <line x1="94" y1="90" x2="106" y2="110" stroke="#64748b" stroke-width="1" />
+                                <line x1="106" y1="90" x2="94" y2="110" stroke="#64748b" stroke-width="1" />
+                                <line x1="94" y1="130" x2="106" y2="150" stroke="#64748b" stroke-width="1" />
+                                <line x1="106" y1="130" x2="94" y2="150" stroke="#64748b" stroke-width="1" />
+                                <line x1="94" y1="170" x2="106" y2="190" stroke="#64748b" stroke-width="1" />
+                                <line x1="106" y1="170" x2="94" y2="190" stroke="#64748b" stroke-width="1" />
+                                <text x="100" y="32" fill="#f59e0b" font-size="8" font-weight="bold" text-anchor="middle" class="font-en">2</text>
+                            </g>
+
+                            <!-- Crown Block (Top of mast) -->
+                            <rect x="91" y="30" width="18" height="10" rx="2" fill="#475569" />
+                            <circle cx="95" cy="35" r="3" fill="#94a3b8" />
+                            <circle cx="105" cy="35" r="3" fill="#94a3b8" />
+
+                            <!-- 3. BOP / مانع الاندفاع (Interactive Element) -->
+                            <g class="cursor-pointer group" onclick="selectAnatomy('bop')">
+                                <!-- BOP Stack on top of Wellhead -->
+                                <rect x="91" y="228" width="18" height="16" rx="2" fill="#ef4444" class="group-hover:fill-red-500 transition-colors" />
+                                <line x1="88" y1="233" x2="112" y2="233" stroke="#991b1b" stroke-width="2" />
+                                <line x1="88" y1="239" x2="112" y2="239" stroke="#991b1b" stroke-width="2" />
+                                <rect x="94" y="244" width="12" height="16" fill="#1e293b" stroke="#ef4444" stroke-width="1" />
+                                <text x="115" y="240" fill="#ef4444" font-size="8" font-weight="bold" class="font-en">3</text>
+                            </g>
+
+                            <!-- Wellhead Base -->
+                            <rect x="90" y="260" width="20" height="8" fill="#475569" />
+
+                            <!-- 4. DRAWWORKS / ونش السحب الأساسي (Interactive Element) -->
+                            <g class="cursor-pointer group" onclick="selectAnatomy('drawworks')">
+                                <rect x="52" y="210" width="28" height="25" rx="3" fill="#3b82f6" class="group-hover:fill-blue-500 transition-colors" />
+                                <circle cx="66" cy="222" r="6" fill="#1d4ed8" />
+                                <!-- Wireline going up -->
+                                <line x1="66" y1="210" x2="95" y2="35" stroke="#94a3b8" stroke-width="1" />
+                                <text x="66" y="202" fill="#3b82f6" font-size="8" font-weight="bold" text-anchor="middle" class="font-en">4</text>
+                            </g>
+
+                            <!-- Rig Floor / المنصة الأساسية -->
+                            <rect x="50" y="220" width="100" height="8" rx="1" fill="#475569" />
+                            <rect x="42" y="228" width="116" height="4" rx="1" fill="#334155" />
+                            
+                            <!-- Substructure Legs -->
+                            <line x1="55" y1="232" x2="55" y2="260" stroke="#475569" stroke-width="4" />
+                            <line x1="145" y1="232" x2="145" y2="260" stroke="#475569" stroke-width="4" />
+                            <line x1="55" y1="232" x2="145" y2="260" stroke="#334155" stroke-width="2" />
+                            <line x1="145" y1="232" x2="55" y2="260" stroke="#334155" stroke-width="2" />
+
+                            <!-- 5. GAS SENSORS / كاشف الغازات (Interactive Element) -->
+                            <g class="cursor-pointer group" onclick="selectAnatomy('gassensors')">
+                                <circle cx="120" cy="205" r="5" fill="#10b981" class="group-hover:fill-emerald-400 animate-pulse" />
+                                <path d="M120 200 L120 210 M115 205 L125 205" stroke="#ffffff" stroke-width="1" />
+                                <circle cx="40" cy="250" r="5" fill="#10b981" class="group-hover:fill-emerald-400 animate-pulse" />
+                                <path d="M40 245 L40 255 M35 250 L45 250" stroke="#ffffff" stroke-width="1" />
+                                <text x="130" y="206" fill="#10b981" font-size="8" font-weight="bold" class="font-en">5</text>
+                            </g>
+                        </svg>
+                        
+                        <!-- Floating instructions -->
+                        <span class="absolute bottom-3 left-3 px-2 py-1 bg-slate-900/90 text-[10px] text-slate-400 border border-slate-800 rounded flex items-center gap-1.5">
+                            <i class="fa-solid fa-hand-pointer text-oilgold-400"></i>
+                            <span id="anatomy-click-notice">اضغط لتحديد المكون</span>
+                        </span>
+                    </div>
+
+                    <!-- Details Panel Column -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div id="anatomy-details-box" class="bg-slate-950 p-6 rounded-xl border border-slate-800 min-h-[300px] flex flex-col justify-between">
+                            <!-- Placeholder when nothing is selected -->
+                            <div id="anatomy-placeholder" class="my-auto text-center py-12">
+                                <div class="w-16 h-16 bg-slate-900 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-800">
+                                    <i class="fa-solid fa-arrow-pointer text-2xl text-oilgold-500 animate-bounce"></i>
+                                </div>
+                                <h4 class="text-lg font-bold text-slate-200" id="anatomy-box-title">استكشف مكونات الأمان</h4>
+                                <p class="text-sm text-slate-400 max-w-sm mx-auto mt-2" id="anatomy-box-desc">يرجى الضغط على أحد الأرقام أو المكونات الملونة في الرسم الهيكلي التفاعلي للجهاز لعرض المتطلبات الهندسية وإجراءات الفحص الخاصة بها والواردة بملف السلامة والبيئة.</p>
+                            </div>
+
+                            <!-- Real Content container (Initially Hidden) -->
+                            <div id="anatomy-real-content" class="hidden space-y-6">
+                                <div class="flex items-start gap-4">
+                                    <div id="anatomy-icon-container" class="p-3 bg-oilgold-500/10 border border-oilgold-500/20 rounded-xl text-oilgold-400 text-xl">
+                                        <i class="fa-solid fa-circle-info"></i>
+                                    </div>
+                                    <div>
+                                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-widest" id="anatomy-lbl-component">المكون الفني المختار</span>
+                                        <h4 class="text-xl font-black text-slate-100 mt-0.5" id="anatomy-comp-title">إسم المعدة التشغيلية</h4>
+                                    </div>
+                                </div>
+
+                                <div class="border-t border-slate-800/80 pt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h5 class="text-xs font-bold text-oilgold-400 uppercase tracking-wider mb-2" id="anatomy-lbl-hazards">الأخطار المرتبطة بالمكون</h5>
+                                        <p class="text-sm text-slate-300 leading-relaxed" id="anatomy-comp-hazards">شرح مفصل للأخطار المحتملة وسيناريوهات الفشل الهيكلي أو التشغيلي.</p>
+                                    </div>
+                                    <div>
+                                        <h5 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2" id="anatomy-lbl-controls">تدابير الأمان والتحقق الحرجة</h5>
+                                        <p class="text-sm text-slate-300 leading-relaxed" id="anatomy-comp-controls">الضوابط الصارمة لدرء الخطر وفحوصات السلامة الموثقة.</p>
+                                    </div>
+                                </div>
+
+                                <div class="border-t border-slate-800/80 pt-4 flex flex-wrap gap-2 items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs text-slate-500" id="anatomy-lbl-standard">المعيار المرجعي للمصنع الأصلي:</span>
+                                        <span class="text-xs font-bold px-2 py-0.5 bg-slate-900 border border-slate-800 rounded text-slate-300" id="anatomy-comp-standard">API Standard 4F</span>
+                                    </div>
+                                    <span class="text-[11px] font-medium text-slate-400 bg-slate-900 px-3 py-1 rounded-full border border-slate-800" id="anatomy-comp-frequency">التحقق: يومي مستمر</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: HEMP RISK REGISTER ================= -->
+        <div id="content-hemp" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-100" id="hemp-title">سجل تحديد وتقييم المخاطر الأساسية (HEMP)</h3>
+                        <p class="text-sm text-slate-400 mt-1" id="hemp-subtitle">استعراض تفاعلي لأخطر الأنشطة التشغيلية للجهاز، الأسباب، العواقب المحتملة، والحواجز الوقائية والاسترجاعية</p>
+                    </div>
+                    <!-- Realtime Search and Filter Panel -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="relative min-w-[240px]">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-500 text-sm"></i>
+                            <input type="text" id="hemp-search-input" onkeyup="filterHempRegister()" placeholder="بحث في المخاطر أو المعدات..." class="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-oilgold-500 focus:outline-none rounded-lg py-2 pl-9 pr-4 text-sm text-slate-200 placeholder:text-slate-500">
+                        </div>
+                        <select id="hemp-filter-category" onchange="filterHempRegister()" class="bg-slate-950 border border-slate-800 focus:border-oilgold-500 focus:outline-none rounded-lg py-2 px-3 text-sm text-slate-300">
+                            <option value="all" id="opt-all-categories">كل فئات الأخطار</option>
+                            <option value="SIMOPS" id="opt-cat-simops">العمليات المتزامنة (SIMOPS)</option>
+                            <option value="Mechanical" id="opt-cat-mech">الأخطار الميكانيكية والهيكلية</option>
+                            <option value="Chemical" id="opt-cat-chem">الأخطار الغازية والكيميائية (H2S)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Interactive Risk Table Container -->
+                <div class="overflow-x-auto border border-slate-800/80 rounded-lg">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-950 border-b border-slate-800 text-slate-400 text-xs font-bold uppercase tracking-wider">
+                                <th class="p-4" id="tbl-col-id">المعرّف</th>
+                                <th class="p-4" id="tbl-col-activity">النشاط التشغيلي</th>
+                                <th class="p-4" id="tbl-col-hazard">الخطر الفعلي ومصادره</th>
+                                <th class="p-4" id="tbl-col-consequences">العواقب وتأثير الفشل</th>
+                                <th class="p-4" id="tbl-col-barriers">الحواجز الوقائية للسيطرة</th>
+                                <th class="p-4" id="tbl-col-recovery">تدابير الاسترجاع والإنقاذ</th>
+                                <th class="p-4 text-center" id="tbl-col-risk">الخطورة المتبقية</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hemp-tbody" class="divide-y divide-slate-800/60 text-sm text-slate-300">
+                            <!-- Rows will be injected dynamically by JavaScript depending on selected language -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: BOW TIE ANALYSIS ================= -->
+        <div id="content-bowtie" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <div class="mb-6">
+                    <h3 class="text-xl font-extrabold text-slate-100" id="bowtie-title">مخطط ربطة العنق التفاعلي للتحكم بالحوادث الكبرى (Major Accident Hazards - MAH)</h3>
+                    <p class="text-sm text-slate-400 mt-1" id="bowtie-subtitle">تفصيل بصري تفاعلي يوضح كيفية إدارة مخاطر فقدان السيطرة على الآبار والاندفاع المفاجئ (Blowout)</p>
+                </div>
+
+                <!-- Bowtie Layout Box -->
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-stretch relative">
+                    
+                    <!-- Box Left: Threats (الأسباب المباشرة) -->
+                    <div class="lg:col-span-2 bg-slate-950 border border-slate-800 p-5 rounded-xl space-y-4 flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-base font-extrabold text-amber-500 border-b border-slate-800 pb-2 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <span id="bt-lbl-threats">التهديدات المسببة (Threats)</span>
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="p-3 bg-slate-900 border border-slate-800/80 rounded-lg hover:border-amber-500/50 transition-colors">
+                                    <h5 class="text-xs font-bold text-slate-400 uppercase tracking-wider" id="bt-t1-title">التهديد 1: الضغط الهيدروستاتيكي غير الكافي</h5>
+                                    <p class="text-xs text-slate-300 mt-1" id="bt-t1-desc">حدوث فقدان لسوائل الحفر أو عدم المحافظة على عمود سائل كافٍ لموازنة ضغط المكمن الطبيعي.</p>
+                                </div>
+                                <div class="p-3 bg-slate-900 border border-slate-800/80 rounded-lg hover:border-amber-500/50 transition-colors">
+                                    <h5 class="text-xs font-bold text-slate-400 uppercase tracking-wider" id="bt-t2-title">التهديد 2: الفشل الميكانيكي لمانع الاندفاع</h5>
+                                    <p class="text-xs text-slate-300 mt-1" id="bt-t2-desc">فشل عناصر الإحكام الهيدروليكية أو صمامات العزل أثناء الاستجابة لزيادة تدفق البئر.</p>
+                                </div>
+                                <div class="p-3 bg-slate-900 border border-slate-800/80 rounded-lg hover:border-amber-500/50 transition-colors">
+                                    <h5 class="text-xs font-bold text-slate-400 uppercase tracking-wider" id="bt-t3-title">التهديد 3: الخطأ البشري في المراقبة</h5>
+                                    <p class="text-xs text-slate-300 mt-1" id="bt-t3-desc">فشل طاقم تشغيل الرافعة في ملاحظة مؤشرات التدفق الذاتي للبئر أو غازات الرأس المبكرة.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800 text-[11px] text-slate-500" id="bt-threat-footer">← هذه العوامل تؤدي مباشرة إلى الحدث الأساسي في حال غياب الحواجز</div>
+                    </div>
+
+                    <!-- Center Box: Top Event (الحدث المحوري الأكبر) -->
+                    <div class="lg:col-span-1 bg-gradient-to-b from-red-950 to-slate-950 border-2 border-red-500/60 p-5 rounded-xl flex flex-col items-center justify-center text-center shadow-lg shadow-red-900/15 relative">
+                        <div class="absolute inset-0 bg-red-500/5 animate-pulse rounded-xl pointer-events-none"></div>
+                        <div class="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 text-3xl mb-4">
+                            <i class="fa-solid fa-volcano animate-bounce"></i>
+                        </div>
+                        <span class="text-xs font-extrabold text-red-400 uppercase tracking-wider" id="bt-top-badge">الحدث الأكبر غير المرغوب</span>
+                        <h4 class="text-lg font-black text-slate-50 mt-1 uppercase" id="bt-top-title">فقدان السيطرة على البئر (الاندفاع)</h4>
+                        <p class="text-xs text-slate-400 mt-2 max-w-xs leading-relaxed" id="bt-top-desc">خروج غير منضبط للنفط والغاز (أو غاز كبريتيد الهيدروجين الميتان) إلى السطح بسبب خلل في موانع البئر.</p>
+                    </div>
+
+                    <!-- Box Right: Consequences (العواقب والأضرار النهائية) -->
+                    <div class="lg:col-span-2 bg-slate-950 border border-slate-800 p-5 rounded-xl space-y-4 flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-base font-extrabold text-red-500 border-b border-slate-800 pb-2 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-skull-crossbones"></i>
+                                <span id="bt-lbl-consequences">العواقب النهائية (Consequences)</span>
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="p-3 bg-slate-900 border border-slate-800/80 rounded-lg hover:border-red-500/50 transition-colors">
+                                    <h5 class="text-xs font-bold text-slate-400 uppercase tracking-wider" id="bt-c1-title">العاقبة 1: إصابات بليغة أو وفيات طاقم العمل</h5>
+                                    <p class="text-xs text-slate-300 mt-1" id="bt-c1-desc">التعرض المباشر لغاز كبريتيد الهيدروجين السام بتركيز مرتفع، أو حدوث انفجار وحريق بالمنصة.</p>
+                                </div>
+                                <div class="p-3 bg-slate-900 border border-slate-800/80 rounded-lg hover:border-red-500/50 transition-colors">
+                                    <h5 class="text-xs font-bold text-slate-400 uppercase tracking-wider" id="bt-c2-title">العاقبة 2: تدمير كامل للأصول وجهاز الصيانة</h5>
+                                    <p class="text-xs text-slate-300 mt-1" id="bt-c2-desc">الانهيار الهيكلي الكامل للرافعة والصاري بسبب انفجار الضغط أو النيران المشتعلة.</p>
+                                </div>
+                                <div class="p-3 bg-slate-900 border border-slate-800/80 rounded-lg hover:border-red-500/50 transition-colors">
+                                    <h5 class="text-xs font-bold text-slate-400 uppercase tracking-wider" id="bt-c3-title">العاقبة 3: كارثة بيئية فادحة وحرق المكمن</h5>
+                                    <p class="text-xs text-slate-300 mt-1" id="bt-c3-desc">تسريب النفط بكميات هائلة إلى طبقات المياه الجوفية والتربة السطحية وتلويث الهواء المحيط بالغازات السامة.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800 text-[11px] text-slate-500" id="bt-conseq-footer">← هذه الكوارث تقع فور وقوع الحدث الأكبر ما لم تعمل حواجز الاسترجاع بنجاح</div>
+                    </div>
+                </div>
+
+                <!-- Interactive Barrier Simulation Controls -->
+                <div class="mt-8 p-5 bg-slate-950 border border-slate-800 rounded-xl">
+                    <h4 class="text-sm font-extrabold text-slate-200 mb-4" id="bt-sim-title">محاكاة واختبار تفعيل الحواجز الوقائية والاسترجاعية (Barrier Inspection & Audit)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Prevention Barriers (Left side of bow tie) -->
+                        <div class="space-y-3">
+                            <span class="text-xs font-bold text-emerald-400 block" id="bt-sim-prev-title">حواجز الوقاية (تمنع التهديد من الوصول للحدث الأكبر)</span>
+                            <div class="flex items-center justify-between p-3 bg-slate-900 rounded-lg border border-slate-800">
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-300" id="bt-b1-title">حاجز 1: برنامج الفحص الدوري لمانع الاندفاع BOP</h5>
+                                    <p class="text-[11px] text-slate-400" id="bt-b1-desc">اختبار الضغط كل 14 يوماً مع توثيقه وحفظه بتقرير الفحص اليومي.</p>
+                                </div>
+                                <span class="px-2 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold uppercase rounded border border-emerald-500/20" id="bt-status-active">فعال وقوي</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-slate-900 rounded-lg border border-slate-800">
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-300" id="bt-b2-title">حاجز 2: الحفاظ المستمر على ثقل سائل القتل</h5>
+                                    <p class="text-[11px] text-slate-400" id="bt-b2-desc">توفر طين قتل جاهز على البئر ومحسوب الكثافة لموازنة الضغط الهيدروستاتيكي.</p>
+                                </div>
+                                <span class="px-2 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold uppercase rounded border border-emerald-500/20" id="bt-status-active2">فعال وقوي</span>
+                            </div>
+                        </div>
+
+                        <!-- Recovery Barriers (Right side of bow tie) -->
+                        <div class="space-y-3">
+                            <span class="text-xs font-bold text-red-400 block" id="bt-sim-rec-title">حواجز الاسترجاع (تقلل أثر وقوع الكارثة في حال وقوع الاندفاع)</span>
+                            <div class="flex items-center justify-between p-3 bg-slate-900 rounded-lg border border-slate-800">
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-300" id="bt-b3-title">حاجز 3: صمامات الإغلاق الأوتوماتيكية الحرجة (Shear Rams)</h5>
+                                    <p class="text-[11px] text-slate-400" id="bt-b3-desc">قص أنابيب الإنتاج وإغلاق البئر بالكامل خلال أقل من 30 ثانية لتطويق الاندفاع.</p>
+                                </div>
+                                <span class="px-2 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold uppercase rounded border border-emerald-500/20" id="bt-status-active3">فعال وقوي</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-slate-900 rounded-lg border border-slate-800">
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-300" id="bt-b4-title">حاجز 4: خطة الطوارئ والاتصال والتجمع بالموقع</h5>
+                                    <p class="text-[11px] text-slate-400" id="bt-b4-desc">تدريبات إخلاء أسبوعية لضمان تجمع الطاقم بالنقاط الآمنة بعكس اتجاه الريح.</p>
+                                </div>
+                                <span class="px-2 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold uppercase rounded border border-emerald-500/20" id="bt-status-active4">فعال وقوي</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: MOPO MATRIX ================= -->
+        <div id="content-mopo" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <div class="mb-6">
+                    <h3 class="text-xl font-extrabold text-slate-100" id="mopo-title">مصفوفة العمليات المسموح بها (Matrix of Permitted Operations - MOPO)</h3>
+                    <p class="text-sm text-slate-400 mt-1" id="mopo-subtitle">دليل تشغيلي سريع تفاعلي لإظهار شروط استمرار العمليات أو إيقافها بناءً على تغير الظروف الجوية واللوجستية في الحقل</p>
+                </div>
+
+                <!-- MOPO Grid Container -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    
+                    <!-- MOPO Instructions & Status Key -->
+                    <div class="lg:col-span-4 bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-4">
+                        <h4 class="text-sm font-extrabold text-slate-200" id="mopo-key-title">مفتاح الحالات التشغيلية بالموقع:</h4>
+                        
+                        <div class="space-y-3 text-xs sm:text-sm">
+                            <div class="flex items-start gap-3 p-3.5 bg-slate-900 rounded-lg border border-slate-800">
+                                <span class="w-4 h-4 rounded-full bg-emerald-500 mt-1 flex-shrink-0 animate-pulse"></span>
+                                <div>
+                                    <h5 class="font-extrabold text-emerald-400" id="mopo-k1-title">عمليات اعتيادية مستمرة (Normal Operations Allowed)</h5>
+                                    <p class="text-xs text-slate-400 mt-1" id="mopo-k1-desc">يمكن تنفيذ النشاط بأمان وفقاً لإجراءات التشغيل الاعتيادية وتصاريح العمل السارية.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3 p-3.5 bg-slate-900 rounded-lg border border-slate-800">
+                                <span class="w-4 h-4 rounded-full bg-amber-500 mt-1 flex-shrink-0"></span>
+                                <div>
+                                    <h5 class="font-extrabold text-amber-400" id="mopo-k2-title">عمليات مشروطة (Conditional Operations)</h5>
+                                    <p class="text-xs text-slate-400 mt-1" id="mopo-k2-desc">يتطلب التنفيذ اتخاذ تدابير حماية إضافية، ومراجعة خطط العمل وموافقة كتابية من مشرف الموقع.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3 p-3.5 bg-slate-900 rounded-lg border border-slate-800">
+                                <span class="w-4 h-4 rounded-full bg-red-500 mt-1 flex-shrink-0"></span>
+                                <div>
+                                    <h5 class="font-extrabold text-red-400" id="mopo-k3-title">عمليات معلقة وموقوفة فوراً (Suspended Operations)</h5>
+                                    <p class="text-xs text-slate-400 mt-1" id="mopo-k3-desc">الخطر جسيم جداً، يجب التوقف التام فوراً وتأمين البئر والرافعة والانسحاب لنقاط التجمع.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Grid -->
+                    <div class="lg:col-span-8 bg-slate-950 p-5 rounded-xl border border-slate-800 overflow-x-auto">
+                        <h4 class="text-sm font-extrabold text-slate-200 mb-4" id="mopo-grid-title">جدول تقاطع العمليات مع الظروف التشغيلية:</h4>
+                        
+                        <table class="w-full text-right border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-900 text-slate-400 font-bold border-b border-slate-800">
+                                    <th class="p-3 text-right" id="mopo-col-activity">النشاط التشغيلي للجهاز</th>
+                                    <th class="p-3 text-center" id="mopo-col-w1">رياح > 20 عقدة</th>
+                                    <th class="p-3 text-center" id="mopo-col-w2">رياح > 35 عقدة</th>
+                                    <th class="p-3 text-center" id="mopo-col-h2s">تسرب H2S مجهول</th>
+                                    <th class="p-3 text-center" id="mopo-col-night">العمليات الليلية</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/80">
+                                <tr class="hover:bg-slate-900/60 transition-colors">
+                                    <td class="p-3 font-semibold text-slate-300" id="mopo-r1-act">رفع / إنزال الصاري (Rig Up/Down Mast)</td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-amber-500/15 text-amber-500 border border-amber-500/30 rounded font-bold text-[10px]" id="mopo-lbl-cond">مشروط</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-red-500/15 text-red-500 border border-red-500/30 rounded font-bold text-[10px]" id="mopo-lbl-susp">موقوف</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-red-500/15 text-red-500 border border-red-500/30 rounded font-bold text-[10px]" id="mopo-lbl-susp2">موقوف</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-red-500/15 text-red-500 border border-red-500/30 rounded font-bold text-[10px]" id="mopo-lbl-susp3">موقوف</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/60 transition-colors">
+                                    <td class="p-3 font-semibold text-slate-300" id="mopo-r2-act">عمليات السحب والتنزيل (Tripping Pipe)</td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 rounded font-bold text-[10px]" id="mopo-lbl-normal">مستمر</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-red-500/15 text-red-500 border border-red-500/30 rounded font-bold text-[10px]" id="mopo-lbl-susp4">موقوف</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-red-500/15 text-red-500 border border-red-500/30 rounded font-bold text-[10px]" id="mopo-lbl-susp5">موقوف</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-amber-500/15 text-amber-500 border border-amber-500/30 rounded font-bold text-[10px]" id="mopo-lbl-cond2">مشروط</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/60 transition-colors">
+                                    <td class="p-3 font-semibold text-slate-300" id="mopo-r3-act">عمليات عزل وسد البئر (Well Isolation / Cementing)</td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 rounded font-bold text-[10px]" id="mopo-lbl-normal2">مستمر</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 rounded font-bold text-[10px]" id="mopo-lbl-normal3">مستمر</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-red-500/15 text-red-500 border border-red-500/30 rounded font-bold text-[10px]" id="mopo-lbl-susp6">موقوف</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 rounded font-bold text-[10px]" id="mopo-lbl-normal4">مستمر</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/60 transition-colors">
+                                    <td class="p-3 font-semibold text-slate-300" id="mopo-r4-act">عمليات رفع الأنابيب الثقيلة والـ SIMOPS</td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-amber-500/15 text-amber-500 border border-amber-500/30 rounded font-bold text-[10px]" id="mopo-lbl-cond3">مشروط</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-red-500/15 text-red-500 border border-red-500/30 rounded font-bold text-[10px]" id="mopo-lbl-susp7">موقوف</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-red-500/15 text-red-500 border border-red-500/30 rounded font-bold text-[10px]" id="mopo-lbl-susp8">موقوف</span></td>
+                                    <td class="p-3 text-center"><span class="px-2.5 py-1 bg-amber-500/15 text-amber-500 border border-amber-500/30 rounded font-bold text-[10px]" id="mopo-lbl-cond4">مشروط</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: EMERGENCY RESPONSE ================= -->
+        <div id="content-emergency" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                <div class="mb-6">
+                    <h3 class="text-xl font-extrabold text-slate-100" id="emergency-title">خطة وإجراءات الاستجابة لحالات الطوارئ (Emergency Response Plan)</h3>
+                    <p class="text-sm text-slate-400 mt-1" id="emergency-subtitle">المخطط الانسيابي والاتصالي لاتخاذ القرارات الحاسمة لضمان سلامة الأرواح فور رصد أي حادث حرج في موقع الرافعة</p>
+                </div>
+
+                <!-- Emergency Steps Visual Flowchart -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-center">
+                    
+                    <!-- Step 1: Detect -->
+                    <div class="p-5 bg-slate-950 border-2 border-amber-500/40 rounded-xl relative">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-amber-500 text-slate-950 text-xs font-black rounded-full uppercase" id="ep-step1-num">الخطوة 1</div>
+                        <div class="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-3 mt-2 text-amber-500 text-xl">
+                            <i class="fa-solid fa-bell animate-pulse"></i>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-slate-100 uppercase" id="ep-step1-title">الرصد والإنذار الفوري</h4>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed" id="ep-step1-desc">إطلاق صافرات الإنذار بالموقع فوراً عند استشعار H2S أعلى من 10 جزء بالمليون أو رصد حريق أو تسرب هيدروكربوني.</p>
+                    </div>
+
+                    <!-- Step 2: Safe Shut down -->
+                    <div class="p-5 bg-slate-950 border-2 border-red-500/40 rounded-xl relative">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-red-500 text-slate-950 text-xs font-black rounded-full uppercase" id="ep-step2-num">الخطوة 2</div>
+                        <div class="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-3 mt-2 text-red-500 text-xl">
+                            <i class="fa-solid fa-power-off"></i>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-slate-100 uppercase" id="ep-step2-title">تفعيل الإغلاق الآمن</h4>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed" id="ep-step2-desc">الضغط على زر الإغلاق الطارئ (ESD) لتعليق عمل المحركات وسد آبار الحقن والإنتاج المتجاورة ومغادرة الطابق فوراً.</p>
+                    </div>
+
+                    <!-- Step 3: Evacuation -->
+                    <div class="p-5 bg-slate-950 border-2 border-emerald-500/40 rounded-xl relative">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-emerald-500 text-slate-950 text-xs font-black rounded-full uppercase" id="ep-step3-num">الخطوة 3</div>
+                        <div class="w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-3 mt-2 text-emerald-500 text-xl">
+                            <i class="fa-solid fa-person-running"></i>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-slate-100 uppercase" id="ep-step3-title">الإخلاء والتجمع الآمن</h4>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed" id="ep-step3-desc">الانسحاب الفوري لطاقم العمل والتوجه بنظام لعكس اتجاه الريح (استرشاداً بجهاز تحديد اتجاه الرياح) لنقطة التجمع المحددة.</p>
+                    </div>
+
+                    <!-- Step 4: Accountability & Rescue -->
+                    <div class="p-5 bg-slate-950 border-2 border-blue-500/40 rounded-xl relative">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-blue-500 text-slate-950 text-xs font-black rounded-full uppercase" id="ep-step4-num">الخطوة 4</div>
+                        <div class="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center mx-auto mb-3 mt-2 text-blue-500 text-xl">
+                            <i class="fa-solid fa-users-viewfinder"></i>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-slate-100 uppercase" id="ep-step4-title">إحصاء الطاقم والاستجابة</h4>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed" id="ep-step4-desc">يقوم مشرف الرافعة بحصر الحضور فوراً، والتنسيق مع غرفة العمليات بالشركة وتجهيز فرقة التدخل والإنقاذ المزودة بأقنعة التنفس.</p>
+                    </div>
+
+                </div>
+
+                <!-- Emergency Contacts & Role Hierarchy -->
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Critical Contacts Panel -->
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800">
+                        <h4 class="text-base font-extrabold text-slate-200 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-phone-volume text-red-500"></i>
+                            <span id="ep-cnt-title">أرقام هواتف الطوارئ والعمليات الحرجة</span>
+                        </h4>
+                        
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-center p-3 bg-slate-900 rounded-lg border border-slate-800/60">
+                                <div>
+                                    <span class="block text-xs text-slate-500" id="ep-cnt-r1-lbl">غرفة طوارئ شركة شليم للنفط</span>
+                                    <span class="font-bold text-slate-200" id="ep-cnt-r1-val">المقر الرئيسي - مسقط</span>
+                                </div>
+                                <span class="font-mono text-base font-extrabold text-red-400 tracking-wider">2439 7000 (968+)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-slate-900 rounded-lg border border-slate-800/60">
+                                <div>
+                                    <span class="block text-xs text-slate-500" id="ep-cnt-r2-lbl">غرفة العمليات المشتركة لشركة PDO</span>
+                                    <span class="font-bold text-slate-200" id="ep-cnt-r2-val">ريدان ونمر</span>
+                                </div>
+                                <span class="font-mono text-base font-extrabold text-red-400 tracking-wider">2438 5555 (968+)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-slate-900 rounded-lg border border-slate-800/60">
+                                <div>
+                                    <span class="block text-xs text-slate-500" id="ep-cnt-r3-lbl">مشرف الرافعة FBU-14 بالموقع</span>
+                                    <span class="font-bold text-slate-200" id="ep-cnt-r3-val">مكلف سلامة الموقع التشغيلي</span>
+                                </div>
+                                <span class="font-mono text-base font-extrabold text-oilgold-400 tracking-wider">9988 7766 (968+)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Role & Responsibility Description -->
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-base font-extrabold text-slate-200 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-users-gear text-oilgold-500"></i>
+                                <span id="ep-roles-title">المسؤوليات القيادية أثناء الطوارئ</span>
+                            </h4>
+                            <ul class="space-y-3.5 text-xs sm:text-sm">
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-angle-left text-oilgold-500 mt-1"></i>
+                                    <div>
+                                        <strong class="text-slate-200" id="ep-role-tool-title">مسؤول الحفر والرافعة (Toolpusher):</strong>
+                                        <span class="text-slate-400 block text-xs mt-0.5" id="ep-role-tool-desc">يتولى القيادة الميدانية الشاملة للحادث وتوجيه الطاقم وتأكيد إغلاق البئر بأمان.</span>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-angle-left text-oilgold-500 mt-1"></i>
+                                    <div>
+                                        <strong class="text-slate-200" id="ep-role-hse-title">ضابط الصحة والسلامة (HSE Advisor):</strong>
+                                        <span class="text-slate-400 block text-xs mt-0.5" id="ep-role-hse-desc">مراقبة غازات الجو، وتأمين نقاط التجمع، ومراجعة سجل كشف الحضور، وتحديث القيادة بالتقرير اللحظي.</span>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <i class="fa-solid fa-angle-left text-oilgold-500 mt-1"></i>
+                                    <div>
+                                        <strong class="text-slate-200" id="ep-role-crew-title">طاقم المنصة والعمال (Crew):</strong>
+                                        <span class="text-slate-400 block text-xs mt-0.5" id="ep-role-crew-desc">التوقف الفوري عن العمل وتأمين المحركات والانسحاب المنظم لنقطة التجمع عكس اتجاه الريح.</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-12 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+            <p class="text-xs text-slate-500 tracking-wider uppercase" id="footer-designed-label">
+                تمت برمجة وتطوير لوحة التحكم هذه بالكامل بواسطة
+            </p>
+            <p class="text-lg font-black text-slate-100 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-laptop-code text-oilgold-500"></i>
+                <span id="footer-designer">ماجد المحرمي</span>
+            </p>
+            <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed" id="footer-disclaimer">
+                جميع الحقوق محفوظة لصالح شركة شليم النفطية ش.م.ع.م © 2026. تلتزم الشركة بأعلى معايير السلامة المهنية لحماية الكوادر الفنية والمعدات التشغيلية بحقول النفط.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript For State Management, Language Toggle, Tabs & Interactive Components -->
+    <script>
+        // 1. Language Dictionary
+        const translationDict = {
+            ar: {
+                companyName: "شركة شليم النفطية ش.م.ع.م",
+                subTitle: "ملف الصحة والسلامة والبيئة - جهاز صيانة الآبار FBU-14",
+                designedBy: "تم التطوير والتصميم بواسطة",
+                designerName: "ماجد المحرمي",
+                langBtn: "English",
+                badgeHse: "ملخص الحالة التشغيلية للسلامة",
+                heroTitle: "جهاز إصلاح وصيانة الآبار FBU-14",
+                heroDesc: "نظام تفاعلي متكامل يستعرض وثيقة الصحة والسلامة والبيئة بما يشمل إدارة المخاطر الكبرى، العمليات المتزامنة (SIMOPS)، مخططات ربطة العنق للتحكم، ومصفوفة السماح بالعمليات لضمان حماية الأرواح والممتلكات وحماية بيئة العمل بحقول النفط.",
+                statLti: "أيام بدون إصابات مقعدة",
+                statTri: "معدل الحوادث المسجلة",
+                
+                // Tabs
+                tabDashboard: "لوحة التحكم والمعدات",
+                tabHemp: "سجل المخاطر HEMP",
+                tabBowtie: "مخطط ربطة العنق Bow Tie",
+                tabMopo: "مصفوفة العمليات MOPO",
+                tabEmergency: "الاستجابة للطوارئ",
+
+                // Dashboard Cards
+                cardSpecsTitle: "مواصفات جهاز صيانة الآبار",
+                specCapacity: "قدرة السحب والحمل",
+                specMast: "ارتفاع الصاري",
+                specDrawworks: "آلة السحب الأساسية",
+                specBop: "مانع الاندفاع المزدوج",
+
+                cardContextTitle: "بيئة وسياق العمليات",
+                ctxField: "الحقل الرئيسي للعمليات",
+                ctxFieldVal: "حقل نمر / حقل بهجة",
+                ctxFluid: "نوع سوائل الآبار",
+                ctxFluidVal: "نفط ثقيل، ماء مصاحب، غاز كبريتيد الهيدروجين",
+                ctxSimops: "طبيعة العمليات المتزامنة",
+                ctxSimopsVal: "حقن بخار نشط / آبار إنتاج متجاورة",
+                ctxH2s: "تصنيف كبريتيد الهيدروجين",
+
+                cardBarriersTitle: "أهم حواجز الأمان الحرجة",
+                barPtw: "نظام تصاريح العمل الإلكتروني المتكامل",
+                barGas: "أجهزة الكشف المستمر عن غاز كبريتيد الهيدروجين",
+                barTorque: "التحقق اليومي من عزم شد حبال الصاري",
+                barEsd: "نظام الإغلاق الطارئ للآبار المجاورة",
+
+                // Hoist Anatomy
+                anatomyTitle: "المخطط التفاعلي لمعدات السلامة بجهاز صيانة الآبار FBU-14",
+                anatomySubtitle: "اضغط على أي جزء ملون من المعدات لاستكشاف تدابير السلامة المرتبطة بها والمعايير الواجب تطبيقها",
+                anatomyClickNotice: "اضغط لتحديد المكون",
+                anatomyBoxTitle: "استكشف مكونات الأمان",
+                anatomyBoxDesc: "يرجى الضغط على أحد الأرقام أو المكونات الملونة في الرسم الهيكلي التفاعلي للجهاز لعرض المتطلبات الهندسية وإجراءات الفحص الخاصة بها والواردة بملف السلامة والبيئة.",
+                anatomyLblComp: "المكون الفني المختار",
+                anatomyLblHazards: "الأخطار المرتبطة بالمكون",
+                anatomyLblControls: "تدابير الأمان والتحقق الحرجة",
+                anatomyLblStandard: "المعيار المرجعي للمصنع الأصلي:",
+
+                // HEMP Register
+                hempTitle: "سجل تحديد وتقييم المخاطر الأساسية (HEMP)",
+                hempSubtitle: "استعراض تفاعلي لأخطر الأنشطة التشغيلية للجهاز، الأسباب، العواقب المحتملة، والحواجز الوقائية والاسترجاعية",
+                hempSearchPlaceholder: "بحث في المخاطر أو المعدات...",
+                hempAllCat: "كل فئات الأخطار",
+                hempCatSimops: "العمليات المتزامنة (SIMOPS)",
+                hempCatMech: "الأخطار الميكانيكية والهيكلية",
+                hempCatChem: "الأخطار الغازية والكيميائية (H2S)",
+                
+                tblColId: "المعرّف",
+                tblColActivity: "النشاط التشغيلي",
+                tblColHazard: "الخطر الفعلي ومصادره",
+                tblColConsequences: "العواقب وتأثير الفشل",
+                tblColBarriers: "الحواجز الوقائية للسيطرة",
+                tblColRecovery: "تدابير الاسترجاع والإنقاذ",
+                tblColRisk: "الخطورة المتبقية",
+
+                // Bow Tie
+                bowtieTitle: "مخطط ربطة العنق التفاعلي للتحكم بالحوادث الكبرى (Major Accident Hazards - MAH)",
+                bowtieSubtitle: "تفصيل بصري تفاعلي يوضح كيفية إدارة مخاطر فقدان السيطرة على الآبار والاندفاع المفاجئ (Blowout)",
+                btLblThreats: "التهديدات المسببة (Threats)",
+                btT1Title: "التهديد 1: الضغط الهيدروستاتيكي غير الكافي",
+                btT1Desc: "حدوث فقدان لسوائل الحفر أو عدم المحافظة على عمود سائل كافٍ لموازنة ضغط المكمن الطبيعي.",
+                btT2Title: "التهديد 2: الفشل الميكانيكي لمانع الاندفاع",
+                btT2Desc: "فشل عناصر الإحكام الهيدروليكية أو صمامات العزل أثناء الاستجابة لزيادة تدفق البئر.",
+                btT3Title: "التهديد 3: الخطأ البشري في المراقبة",
+                btT3Desc: "فشل طاقم تشغيل الرافعة في ملاحظة مؤشرات التدفق الذاتي للبئر أو غازات الرأس المبكرة.",
+                btThreatFooter: "← هذه العوامل تؤدي مباشرة إلى الحدث الأساسي في حال غياب الحواجز",
+                btTopBadge: "الحدث الأكبر غير المرغوب",
+                btTopTitle: "فقدان السيطرة على البئر (الاندفاع)",
+                btTopDesc: "خروج غير منضبط للنفط والغاز (أو غاز كبريتيد الهيدروجين الميتان) إلى السطح بسبب خلل في موانع البئر.",
+                btLblConseq: "العواقب النهائية (Consequences)",
+                btC1Title: "العاقبة 1: إصابات بليغة أو وفيات طاقم العمل",
+                btC1Desc: "التعرض المباشر لغاز كبريتيد الهيدروجين السام بتركيز مرتفع، أو حدوث انفجار وحريق بالمنصة.",
+                btC2Title: "العاقبة 2: تدمير كامل للأصول وجهاز الصيانة",
+                btC2Desc: "الانهيار الهيكلي الكامل للرافعة والصاري بسبب انفجار الضغط أو النيران المشتعلة.",
+                btC3Title: "العاقبة 3: كارثة بيئية فادحة وحرق المكمن",
+                btC3Desc: "تسريب النفط بكميات هائلة إلى طبقات المياه الجوفية والتربة السطحية وتلويث الهواء المحيط بالغازات السامة.",
+                btConseqFooter: "← هذه الكوارث تقع فور وقوع الحدث الأكبر ما لم تعمل حواجز الاسترجاع بنجاح",
+                btSimTitle: "محاكاة واختبار تفعيل الحواجز الوقائية والاسترجاعية (Barrier Inspection & Audit)",
+                btSimPrevTitle: "حواجز الوقاية (تمنع التهديد من الوصول للحدث الأكبر)",
+                btB1Title: "حاجز 1: برنامج الفحص الدوري لمانع الاندفاع BOP",
+                btB1Desc: "اختبار الضغط كل 14 يوماً مع توثيقه وحفظه بتقرير الفحص اليومي.",
+                btB2Title: "حاجز 2: الحفاظ المستمر على ثقل سائل القتل",
+                btB2Desc: "توفر طين قتل جاهز على البئر ومحسوب الكثافة لموازنة الضغط الهيدروستاتيكي.",
+                btStatusActive: "فعال وقوي",
+                btSimRecTitle: "حواجز الاسترجاع (تقلل أثر وقوع الكارثة في حال وقوع الاندفاع)",
+                btB3Title: "حاجز 3: صمامات الإغلاق الأوتوماتيكية الحرجة (Shear Rams)",
+                btB3Desc: "قص أنابيب الإنتاج وإغلاق البئر بالكامل خلال أقل من 30 ثانية لتطويق الاندفاع.",
+                btB4Title: "حاجز 4: خطة الطوارئ والاتصال والتجمع بالموقع",
+                btB4Desc: "تدريبات إخلاء أسبوعية لضمان تجمع الطاقم بالنقاط الآمنة بعكس اتجاه الريح.",
+
+                // MOPO Matrix
+                mopoTitle: "مصفوفة العمليات المسموح بها (Matrix of Permitted Operations - MOPO)",
+                mopoSubtitle: "دليل تشغيلي سريع تفاعلي لإظهار شروط استمرار العمليات أو إيقافها بناءً على تغير الظروف الجوية واللوجستية في الحقل",
+                mopoKeyTitle: "مفتاح الحالات التشغيلية بالموقع:",
+                mopoK1Title: "عمليات اعتيادية مستمرة (Normal Operations Allowed)",
+                mopoK1Desc: "يمكن تنفيذ النشاط بأمان وفقاً لإجراءات التشغيل الاعتيادية وتصاريح العمل السارية.",
+                mopoK2Title: "عمليات مشروطة (Conditional Operations)",
+                mopoK2Desc: "يتطلب التنفيذ اتخاذ تدابير حماية إضافية، ومراجعة خطط العمل وموافقة كتابية من مشرف الموقع.",
+                mopoK3Title: "عمليات معلقة وموقوفة فوراً (Suspended Operations)",
+                mopoK3Desc: "الخطر جسيم جداً، يجب التوقف التام فوراً وتأمين البئر والرافعة والانسحاب لنقاط التجمع.",
+                mopoGridTitle: "جدول تقاطع العمليات مع الظروف التشغيلية:",
+                mopoColActivity: "النشاط التشغيلي للجهاز",
+                mopoColW1: "رياح > 20 عقدة",
+                mopoColW2: "رياح > 35 عقدة",
+                mopoColH2s: "تسرب H2S مجهول",
+                mopoColNight: "العمليات الليلية",
+                mopoLblCond: "مشروط",
+                mopoLblSusp: "موقوف",
+                mopoLblNormal: "مستمر",
+                mopoR1Act: "رفع / إنزال الصاري (Rig Up/Down Mast)",
+                mopoR2Act: "عمليات السحب والتنزيل (Tripping Pipe)",
+                mopoR3Act: "عمليات عزل وسد البئر (Well Isolation / Cementing)",
+                mopoR4Act: "عمليات رفع الأنابيب الثقيلة والـ SIMOPS",
+
+                // Emergency Response Plan
+                emergencyTitle: "خطة وإجراءات الاستجابة لحالات الطوارئ (Emergency Response Plan)",
+                emergencySubtitle: "المخطط الانسيابي والاتصالي لاتخاذ القرارات الحاسمة لضمان سلامة الأرواح فور رصد أي حادث حرج في موقع الرافعة",
+                epStep1Num: "الخطوة 1",
+                epStep1Title: "الرصد والإنذار الفوري",
+                epStep1Desc: "إطلاق صافرات الإنذار بالموقع فوراً عند استشعار H2S أعلى من 10 جزء بالمليون أو رصد حريق أو تسرب هيدروكربوني.",
+                epStep2Num: "الخطوة 2",
+                epStep2Title: "تفعيل الإغلاق الآمن",
+                epStep2Desc: "الضغط على زر الإغلاق الطارئ (ESD) لتعليق عمل المحركات وسد آبار الحقن والإنتاج المتجاورة ومغادرة الطابق فوراً.",
+                epStep3Num: "الخطوة 3",
+                epStep3Title: "الإخلاء والتجمع الآمن",
+                epStep3Desc: "الانسحاب الفوري لطاقم العمل والتوجه بنظام لعكس اتجاه الريح (استرشاداً بجهاز تحديد اتجاه الرياح) لنقطة التجمع المحددة.",
+                epStep4Num: "الخطوة 4",
+                epStep4Title: "إحصاء الطاقم والاستجابة",
+                epStep4Desc: "يقوم مشرف الرافعة بحصر الحضور فوراً، والتنسيق مع غرفة العمليات بالشركة وتجهيز فرقة التدخل والإنقاذ المزودة بأقنعة التنفس.",
+                epCntTitle: "أرقام هواتف الطوارئ والعمليات الحرجة",
+                epCntR1Lbl: "غرفة طوارئ شركة شليم للنفط",
+                epCntR1Val: "المقر الرئيسي - مسقط",
+                epCntR2Lbl: "غرفة العمليات المشتركة لشركة PDO",
+                epCntR2Val: "ريدان ونمر",
+                epCntR3Lbl: "مشرف الرافعة FBU-14 بالموقع",
+                epCntR3Val: "مكلف سلامة الموقع التشغيلي",
+                epRolesTitle: "المسؤوليات القيادية أثناء الطوارئ",
+                epRoleToolTitle: "مسؤول الحفر والرافعة (Toolpusher):",
+                epRoleToolDesc: "يتولى القيادة الميدانية الشاملة للحادث وتوجيه الطاقم وتأكيد إغلاق البئر بأمان.",
+                epRoleHseTitle: "ضابط الصحة والسلامة (HSE Advisor):",
+                epRoleHseDesc: "مراقبة غازات الجو، وتأمين نقاط التجمع، ومراجعة سجل كشف الحضور، وتحديث القيادة بالتقرير اللحظي.",
+                epRoleCrewTitle: "طاقم المنصة والعمال (Crew):",
+                epRoleCrewDesc: "التوقف الفوري عن العمل وتأمين المحركات والانسحاب المنظم لنقطة التجمع عكس اتجاه الريح.",
+
+                // Footer
+                footerLabel: "تمت برمجة وتطوير لوحة التحكم هذه بالكامل بواسطة",
+                footerDesigner: "ماجد المحرمي",
+                footerDisclaimer: "جميع الحقوق محفوظة لصالح شركة شليم النفطية ش.م.ع.م © 2026. تلتزم الشركة بأعلى معايير السلامة المهنية لحماية الكوادر الفنية والمعدات التشغيلية بحقول النفط."
+            },
+            en: {
+                companyName: "Shaleem Petroleum Company S.A.O.C.",
+                subTitle: "HSE Case - Workover Hoist FBU-14",
+                designedBy: "Designed & Developed By",
+                designerName: "Majid Al Maharrami",
+                langBtn: "العربية",
+                badgeHse: "Safety Operational Status Summary",
+                heroTitle: "Workover Hoist FBU-14",
+                heroDesc: "An immersive, interactive dashboard visualizing the FBU-14 Health, Safety, and Environment Case document. Covering Major Accident Hazards, Simultaneous Operations (SIMOPS), Bow Tie barrier diagrams, and Matrix of Permitted Operations to ensure flawless asset and human capital preservation.",
+                statLti: "Days Free of Lost Time Injuries",
+                statTri: "Total Recordable Incident Rate",
+                
+                // Tabs
+                tabDashboard: "Dashboard & Equipment",
+                tabHemp: "HEMP Risk Register",
+                tabBowtie: "Bow Tie Model",
+                tabMopo: "MOPO Matrix",
+                tabEmergency: "Emergency Response",
+
+                // Dashboard Cards
+                cardSpecsTitle: "Hoist Technical Specifications",
+                specCapacity: "Hoist / Hook Capacity",
+                specMast: "Mast Structure Height",
+                specDrawworks: "Primary Drawworks",
+                specBop: "Blowout Preventer Stack",
+
+                cardContextTitle: "Operational & Environmental Context",
+                ctxField: "Primary Operating Fields",
+                ctxFieldVal: "Nimr Field / Bahja Field",
+                ctxFluid: "Well Fluid Nature",
+                ctxFluidVal: "Heavy Crude, Associated Water, H2S Gas",
+                ctxSimops: "Simultaneous Operations Profile",
+                ctxSimopsVal: "Active Steam Injection / Nearby Production",
+                ctxH2s: "Hydrogen Sulfide Risk Classification",
+
+                cardBarriersTitle: "Critical Safety Barriers Active",
+                barPtw: "Integrated Electronic Permit to Work System",
+                barGas: "Continuous Hydrogen Sulfide Detection Loop",
+                barTorque: "Daily Structural Guy Line Torque Audits",
+                barEsd: "Emergency Well Shut-In Protocols",
+
+                // Hoist Anatomy
+                anatomyTitle: "FBU-14 Workover Hoist Safety Anatomy Map",
+                anatomySubtitle: "Click on any highlighted structural component to visualize specific risk mitigation strategies and engineering guidelines.",
+                anatomyClickNotice: "Click component to select",
+                anatomyBoxTitle: "Explore Safety Components",
+                anatomyBoxDesc: "Click on one of the colored numbers or structures in the interactive rig vector diagram to inspect strict HSE criteria, engineering protocols, and daily checklists.",
+                anatomyLblComp: "Selected Asset Component",
+                anatomyLblHazards: "Associated Hazard Scenarios",
+                anatomyLblControls: "Critical Verification Controls",
+                anatomyLblStandard: "Original Equipment Manufacturer Reference:",
+
+                // HEMP Register
+                hempTitle: "Hazard Effect Management Process (HEMP) Register",
+                hempSubtitle: "An interactive list detailing the hoist's most critical operations, potential failures, consequences, and recovery pathways.",
+                hempSearchPlaceholder: "Search hazards, components...",
+                hempAllCat: "All Hazard Categories",
+                hempCatSimops: "Simultaneous Operations (SIMOPS)",
+                hempCatMech: "Mechanical & Structural",
+                hempCatChem: "Chemical & Toxic Gases (H2S)",
+
+                tblColId: "ID",
+                tblColActivity: "Operation / Activity",
+                tblColHazard: "Identified Hazard & Threat",
+                tblColConsequences: "Potential Impact / Consequences",
+                tblColBarriers: "Preventative Barriers (Controls)",
+                tblColRecovery: "Recovery & Salvage Measures",
+                tblColRisk: "Residual Risk Level",
+
+                // Bow Tie
+                bowtieTitle: "Major Accident Hazards (MAH) - Bow Tie Interactive Model",
+                bowtieSubtitle: "Interactive logical layout simulating well control failure threats, barriers, mitigation controls, and ultimate consequences.",
+                btLblThreats: "Threats (Direct Root Causes)",
+                btT1Title: "Threat 1: Insufficient Hydrostatic Head Pressure",
+                btT1Desc: "Drilling fluid loss or failure to maintain mud column density matching deep reservoir pressure.",
+                btT2Title: "Threat 2: Blowout Preventer Mechanical Failure",
+                btT2Desc: "Shearing elements, sealing rams, or kill manifold valves failing under sudden pressure load.",
+                btT3Title: "Threat 3: Human Oversight / Monitoring Failure",
+                btT3Desc: "Crew failing to detect pit level increases or early structural gas bubbles on wellhead.",
+                btThreatFooter: "← Threats lead directly to top event if preventative barriers fail",
+                btTopBadge: "Top Unwanted Critical Event",
+                btTopTitle: "Loss of Well Control (Blowout)",
+                btTopDesc: "Unchecked escape of hydrocarbon gas, crude, or sour hydrogen sulfide gas up to the surface.",
+                btLblConseq: "Consequences (Ultimate Disasters)",
+                btC1Title: "Consequence 1: Major Injuries / Multiple Fatalities",
+                btC1Desc: "Immediate lethal concentration H2S exposure, or thermal damage due to fire ball on rig floor.",
+                btC2Title: "Consequence 2: Complete Rig & Asset Destruction",
+                btC2Desc: "Total structural collapse of the FBU-14 mast and carrier due to pressure impact or flame engulfment.",
+                btC3Title: "Consequence 3: Mass Ecological Contamination",
+                btC3Desc: "Oil spills into fresh water tables, topsoil contamination, and long-term toxic smoke emissions.",
+                btConseqFooter: "← Consequence scenarios trigger immediately post-blowout if mitigation fails",
+                btSimTitle: "Barrier Quality Assurance & Verification Simulation",
+                btSimPrevTitle: "Prevention Barriers (Blocks threats from causing the Top Event)",
+                btB1Title: "Barrier 1: Systematic BOP Hydrostatic Testing Schedule",
+                btB1Desc: "Physical pressure testing every 14 days, documented on HSE registers.",
+                btB2Title: "Barrier 2: Heavyweight Kill Mud Preparedness",
+                btB2Desc: "Sufficient heavy mud volume in active pit tanks to suppress sudden reservoir kicks.",
+                btStatusActive: "Active & Certified",
+                btSimRecTitle: "Recovery Barriers (Reduces the severity of consequence if Event occurs)",
+                btB3Title: "Barrier 3: High-Shear Hydraulic Ram Actuation",
+                btB3Desc: "Instantly shearing production tubing to seal well casing bore under 30 seconds.",
+                btB4Title: "Barrier 4: Site Emergency Evacuation & Wind-Sock Tracking",
+                btB4Desc: "Rigorous weekly emergency drills ensuring crew gathers safely upwind from sour gas plume.",
+
+                // MOPO Matrix
+                mopoTitle: "Matrix of Permitted Operations (MOPO)",
+                mopoSubtitle: "A rapid-action interactive tactical grid mapping operational allowance based on changing weather and logistics.",
+                mopoKeyTitle: "Operational Status Key:",
+                mopoK1Title: "Normal Operations Allowed",
+                mopoK1Desc: "Operations may proceed using standard safe operating procedures and valid active Permits.",
+                mopoK2Title: "Conditional Operations Only",
+                mopoK2Desc: "Requires enhanced monitoring, active supervisor authorization, and step-by-step risk mitigation protocols.",
+                mopoK3Title: "Operations Suspended Immediately",
+                mopoK3Desc: "Severe hazard identified. Stop all operations, secure the well bore, and evacuate to muster stations.",
+                mopoGridTitle: "Operational Actions vs Environmental Criteria Grid:",
+                mopoColActivity: "Hoist Operational Activity",
+                mopoColW1: "Wind Speed > 20 knots",
+                mopoColW2: "Wind Speed > 35 knots",
+                mopoColH2s: "Uncontrolled H2S Detection",
+                mopoColNight: "Night Shift Operations",
+                mopoLblCond: "Conditional",
+                mopoLblSusp: "Suspended",
+                mopoLblNormal: "Proceed",
+                mopoR1Act: "Rig Up / Down Mast",
+                mopoR2Act: "Tripping Pipe & Tubing",
+                mopoR3Act: "Well Isolation / Cementing",
+                mopoR4Act: "Heavy Hoisting & SIMOPS",
+
+                // Emergency Response Plan
+                emergencyTitle: "Emergency Response & Muster Plan",
+                emergencySubtitle: "Critical logical flow mapping step-by-step actions and communication hierarchy when high hazard is triggered.",
+                epStep1Num: "Step 1",
+                epStep1Title: "Detection & Sounding",
+                epStep1Desc: "Instantly actuate primary site siren upon H2S alarm (>10 ppm) or physical detection of smoke or fire.",
+                epStep2Num: "Step 2",
+                epStep2Title: "Safe Rig Shut Down",
+                epStep2Desc: "Trigger Emergency Shut Down system (ESD). Depressurize high pressure lines and isolate adjacent production wells.",
+                epStep3Num: "Step 3",
+                epStep3Title: "Evacuate & Track Upwind",
+                epStep3Desc: "Order crew to move calmly along pre-mapped paths perpendicular to wind direction towards the primary muster point.",
+                epStep4Num: "Step 4",
+                epStep4Title: "Roll-Call & Dispatch",
+                epStep4Desc: "Conduct precise head-count. Liaison with head office emergency desk and prep self-contained breathing apparatus rescuers if missing.",
+                epCntTitle: "Critical Emergency Communication Directory",
+                epCntR1Lbl: "Shaleem Petroleum Emergency Response Desk",
+                epCntR1Val: "Headquarters - Muscat",
+                epCntR2Lbl: "PDO Joint Operations Room",
+                epCntR2Val: "Raydan & Nimr Command",
+                epCntR3Lbl: "FBU-14 Onsite Toolpusher Cellphone",
+                epCntR3Val: "Onsite On-Duty Commander",
+                epRolesTitle: "Emergency Leadership Responsibilities",
+                epRoleToolTitle: "Toolpusher (Rig Manager):",
+                epRoleToolDesc: "Assumes total site command, coordinates well-killing actions, and declares secure well status.",
+                epRoleHseTitle: "HSE Advisor:",
+                epRoleHseDesc: "Tracks gas plume dispersion, accounts for crew at muster point, and maintains real-time log of events.",
+                epRoleCrewTitle: "Crew & Technicians:",
+                epRoleCrewDesc: "Cease operations instantly, apply secondary mechanical locks, and muster at designated assembly point.",
+
+                // Footer
+                footerLabel: "This dashboard was programmed and designed entirely by",
+                footerDesigner: "Majid Al Maharrami",
+                footerDisclaimer: "All rights reserved. Shaleem Petroleum Company S.A.O.C. © 2026. Dedicated to maintaining flawless safety barriers protecting Omani resources."
+            }
+        };
+
+        // 2. Interactive Anatomy Database (Bilingual)
+        const anatomyData = {
+            guylines: {
+                title: { ar: "1. حبال التثبيت الهيكلية (Guy Lines)", en: "1. Mast Structural Guy Lines" },
+                hazards: { 
+                    ar: "انهيار الصاري بسبب الرياح العاتية أو عزم دوران غير كافٍ لمفاتيح الشد أثناء الإعداد.", 
+                    en: "Complete structural collapse of the telescopic mast under heavy wind loads or due to inadequate torque calibration during rig-up." 
+                },
+                controls: { 
+                    ar: "استخدام مفتاح عزم مخصص لمطابقة توصيات المصنع، وإدراج فحص عزم الحبال في القوائم اليومية.", 
+                    en: "Mandatory use of calibrated torque wrenches to match OEM recommendations. Include structural tension audit in the daily morning checklist." 
+                },
+                standard: "API Spec 4F / PDO SP-2001",
+                frequency: { ar: "يومي / قبل بدء الصيانة", en: "Daily / Pre-Spud Inspection" }
+            },
+            mast: {
+                title: { ar: "2. الصاري التلسكوبي المزدوج (Telescopic Mast)", en: "2. Double Telescopic Mast" },
+                hazards: { 
+                    ar: "فشل هيكلي ميكانيكي أثناء سحب أو تنزيل الأنابيب الثقيلة، تصدع اللحام بسبب الإجهاد المستمر.", 
+                    en: "Fatigue-induced weld cracks or sudden structural deformation while hoisting heavy tubular strings near hook capacity limit." 
+                },
+                controls: { 
+                    ar: "الفحص بالموجات فوق الصوتية والجسيمات المغناطيسية (NDT) سنوياً، وتجنب تجاوز الحمولة القصوى للمخطط.", 
+                    en: "Annual Non-Destructive Testing (NDT) via Magnetic Particle Inspections. Strict adherence to maximum hook-load rating charts." 
+                },
+                standard: "API RP 4G Cat III / IV",
+                frequency: { ar: "فحص بصري يومي / اختبار سنوي", en: "Daily Visual / Annual Cat III" }
+            },
+            bop: {
+                title: { ar: "3. مانع الاندفاع المزدوج (Double Ram BOP Stack)", en: "3. 11\" Double Ram BOP Stack" },
+                hazards: { 
+                    ar: "اندفاع مفاجئ للنفط والغاز (Blowout) وفقدان كامل للسيطرة على الآبار، تسرب غاز H2S السام.", 
+                    en: "Loss of primary hydrostatic control leading to surface oil/gas blowout and lethal exposure to toxic hydrogen sulfide gas." 
+                },
+                controls: { 
+                    ar: "اختبار الضغط كل 14 يوماً بقيمة 5,000 PSI، والتحقق اليومي من عمل وحدات الإغلاق الهيدروليكية Koomey.", 
+                    en: "Pressure testing to rated 5,000 PSI every 14 days. Daily accumulator (Koomey unit) volume and fluid pressure check." 
+                },
+                standard: "API Standard 53 / PDO SP-2253",
+                frequency: { ar: "كل 14 يوماً مع توثيق رسمي", en: "Every 14 Days & Post Well-Move" }
+            },
+            drawworks: {
+                title: { ar: "4. آلة السحب والفرامل الأساسية (Drawworks & Braking System)", en: "4. Primary Hoisting Drawworks & Brake" },
+                hazards: { 
+                    ar: "انزلاق مفاجئ أو سقوط حر للمعدات الثقيلة (أنابيب الحفر) على رأس البئر والعمال، فشل الفرامل الميكانيكية.", 
+                    en: "Sudden tubular drop due to main mechanical brake failure or slippage, threatening catastrophic damage to wellhead and fatalities." 
+                },
+                controls: { 
+                    ar: "فحص فصوص المكابح، واختبار فرامل الكهرومغناطيسية المساعدة، واستبدال مجدول لأسلاك الفولاذ طبقاً لمؤشر الإجهاد Ton-Mile.", 
+                    en: "Routine inspections of brake bands and linkages, auxiliary eddy-current brake verify, and wireline retirement program tracking Ton-Mile limit." 
+                },
+                standard: "API Spec 7K / ISO 13535",
+                frequency: { ar: "فحص مستمر مع بداية كل وردية", en: "Pre-Shift / Weekly Maintenance Audit" }
+            },
+            gassensors: {
+                title: { ar: "5. نظام كشف الغازات السامة (Toxic Gas Detection Loop)", en: "5. Toxic Gas & H2S Detection Array" },
+                hazards: { 
+                    ar: "تسمم العمال واستنشاق غاز كبريتيد الهيدروجين H2S غير المرئي والمميت دون إنذار مبكر.", 
+                    en: "Fatal poisoning of site personnel due to inhaling odorless high-concentration Hydrogen Sulfide gas without early alarm." 
+                },
+                controls: { 
+                    ar: "توزيع 4 كاشفات غاز ثابتة في النقاط المنخفضة حول رأس البئر وخزان الطين، ومعايرتها دورياً بمحلول غاز معتمد.", 
+                    en: "Continuous online monitoring with 4 fixed detectors at low-lying points (wellhead, shale shaker, mud pits) calibrated monthly with test gas." 
+                },
+                standard: "PDO SP-1190 / Shell DEP",
+                frequency: { ar: "معايرة شهرية / اختبار عملي يومي", en: "Monthly Calibration / Daily Function Test" }
+            }
+        };
+
+        // 3. HEMP Risk Register Data (Bilingual)
+        const hempDatabase = [
+            {
+                id: "HEMP-01",
+                category: "SIMOPS",
+                activity: {
+                    ar: "العمليات المتزامنة بجانب بئر حقن البخار",
+                    en: "SIMOPS Adjacent to Steam Injection Well"
+                },
+                hazard: {
+                    ar: "تسرب بخار ساخن عالي الضغط أو مياه حارقة من خطوط التدفق أو شجرة التحكم للآبار المتجاورة.",
+                    en: "High-pressure thermal steam blow or hot condensate splash from nearby flowlines, xTrees, or casing risers."
+                },
+                consequences: {
+                    ar: "إصابات بالغة وحروق من الدرجة الثالثة للعمال، تعطل رافعة العمليات وتلف الأصول الهيكلية.",
+                    en: "Severe thermal burns and life-threatening injuries to crew. Major asset damage and temporary hoist loss."
+                },
+                barriers: {
+                    ar: "الالتزام التام بنموذج نقل وصاية الموقع (WLCTF)، وتأكيد إغلاق بئر حقن البخار بالكامل قبل 24 ساعة من دخول الرافعة.",
+                    en: "Strict adherence to Well Location Custodianship Transfer Form (WLCTF) protocol and complete shut-in of steam injectors 24hrs prior hoist entry."
+                },
+                recovery: {
+                    ar: "تركيب عوازل وحواجز معدنية واقية لحماية مباني مكاتب الرافعة، واستخدام معدات إخلاء مقاومة للحرارة.",
+                    en: "Physical hard-barrier installations shielding offices, and heat-resistant evacuation PPE and emergency rescue path deployment."
+                },
+                risk: "Low"
+            },
+            {
+                id: "HEMP-02",
+                category: "Chemical",
+                activity: {
+                    ar: "سحب وإصلاح بئر إنتاج نشط بغاز كبريتيد الهيدروجين",
+                    en: "Workover in High-H2S Well Conditions"
+                },
+                hazard: {
+                    ar: "تسرب مفاجئ لغاز كبريتيد الهيدروجين (H2S) من صندوق الحشوة (Stuffing Box) أو أثناء رفع أنابيب الإنتاج.",
+                    en: "Sudden release of high-pressure sour gas from stuffing box seals or during initial production string retrieval."
+                },
+                consequences: {
+                    ar: "إصابات مميتة وتسمم الطاقم، توقف كلي للعمليات ووجوب إخلاء الموقع بالكامل.",
+                    en: "Immediate fatal intoxication of personnel, massive site-wide toxic atmosphere, and mandatory zone evacuation."
+                },
+                barriers: {
+                    ar: "إجراء فحوصات كاشف الغاز يومياً، ووجود أجهزة التنفس المستقلة (SCBA) لكل الطاقم، والحصول على تصريح عمل فئة 'أ'.",
+                    en: "Continuous H2S detector array mapping, active deployment of SCBA systems for all crew members, and Class 'A' hot permit requirements."
+                },
+                recovery: {
+                    ar: "تفعيل خطة الإخلاء والهروب في اتجاه معاكس لحركة الريح، وتشغيل مضخة طين القتل فئة 5000 PSI لعزل البئر.",
+                    en: "Upwind evacuation relying on windsocks, triggering emergency well kill procedures with ready-mixed heavyweight fluids."
+                },
+                risk: "Medium"
+            },
+            {
+                id: "HEMP-03",
+                category: "Mechanical",
+                activity: {
+                    ar: "عمليات تركيب وفك الصاري الهيكلي",
+                    en: "Rig Up / Down Mast Assembly"
+                },
+                hazard: {
+                    ar: "عدم توازن الحبال الفولاذية أو تطبيق عزم شد غير كافٍ على براغي وبكرات حبال التثبيت (Guy Lines).",
+                    en: "Inadequate torque applied to guy lines or structural bolt assembly during major telescopic mast erection phases."
+                },
+                consequences: {
+                    ar: "التواء مفاجئ أو انهيار هيكلي كامل لصاري الرافعة، تدمير مركبة النقل وإصابة بالغة أو وفاة الطاقم تحت الصاري.",
+                    en: "Sudden buckling or complete structural collapse of the steel mast, crush injuries, fatalities, and total asset write-off."
+                },
+                barriers: {
+                    ar: "استخدام مفتاح عزم مخصص لمطابقة توصيات المصنع، وإدراج فحص عزم الحبال في القوائم اليومية.",
+                    en: "Using calibrated torque wrench with physical check against OEM torque values. Inclusion of torque verification in daily hoist safety checklists."
+                },
+                recovery: {
+                    ar: "تسييج مناطق العمل أسفل الصاري وتأمين زوايا الهروب الجانبية، ومراقبة الصاري عبر مؤشرات حمولة البكرات المباشرة.",
+                    en: "Rigid red-zone barricading of areas under derrick during movement and real-time load-cell telemetry surveillance."
+                },
+                risk: "Low"
+            }
+        ];
+
+        // 4. State Management variables
+        let currentLanguage = 'ar';
+        let currentTab = 'dashboard';
+
+        // 5. Initialize Dashboard & Render Risks
+        window.onload = function() {
+            renderLanguage();
+            renderHempRegister();
+        };
+
+        // 6. Language Toggle function
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === 'ar' ? 'en' : 'ar';
+            
+            // Adjust HTML direction & font family based on selected language
+            const htmlTag = document.documentElement;
+            if (currentLanguage === 'ar') {
+                htmlTag.setAttribute('dir', 'rtl');
+                htmlTag.setAttribute('lang', 'ar');
+                document.body.className = "bg-slate-950 text-slate-100 min-h-screen font-ar transition-all-300 overflow-x-hidden selection:bg-oilgold-600 selection:text-white";
+            } else {
+                htmlTag.setAttribute('dir', 'ltr');
+                htmlTag.setAttribute('lang', 'en');
+                document.body.className = "bg-slate-950 text-slate-100 min-h-screen font-en transition-all-300 overflow-x-hidden selection:bg-oilgold-600 selection:text-white";
+            }
+
+            renderLanguage();
+            renderHempRegister();
+            
+            // Re-render selected anatomy item if active to update its language
+            if (lastSelectedAnatomyId) {
+                selectAnatomy(lastSelectedAnatomyId);
+            }
+        }
+
+        // 7. Render Text Strings based on Language Dictionary
+        function renderLanguage() {
+            const dict = translationDict[currentLanguage];
+            
+            // Global Headers
+            document.getElementById('app-company-name').textContent = dict.companyName;
+            document.getElementById('app-sub-title').textContent = dict.subTitle;
+            document.getElementById('label-designed-by').textContent = dict.designedBy;
+            document.getElementById('designer-name').textContent = dict.designerName;
+            document.getElementById('lang-btn-text').textContent = dict.langBtn;
+            
+            // Welcome Card
+            document.getElementById('badge-hse').textContent = dict.badgeHse;
+            document.getElementById('hero-title').textContent = dict.heroTitle;
+            document.getElementById('hero-desc').textContent = dict.heroDesc;
+            document.getElementById('stat-lti-label').textContent = dict.statLti;
+            document.getElementById('stat-tri-label').textContent = dict.statTri;
+
+            // Tabs Labels
+            document.getElementById('tab-label-dashboard').textContent = dict.tabDashboard;
+            document.getElementById('tab-label-hemp').textContent = dict.tabHemp;
+            document.getElementById('tab-label-bowtie').textContent = dict.tabBowtie;
+            document.getElementById('tab-label-mopo').textContent = dict.tabMopo;
+            document.getElementById('tab-label-emergency').textContent = dict.tabEmergency;
+
+            // Specs Cards (Dashboard Tab)
+            document.getElementById('card-specs-title').textContent = dict.cardSpecsTitle;
+            document.getElementById('spec-capacity-lbl').textContent = dict.specCapacity;
+            document.getElementById('spec-mast-lbl').textContent = dict.specMast;
+            document.getElementById('spec-drawworks-lbl').textContent = dict.specDrawworks;
+            document.getElementById('spec-bop-lbl').textContent = dict.specBop;
+
+            document.getElementById('card-context-title').textContent = dict.cardContextTitle;
+            document.getElementById('ctx-field-lbl').textContent = dict.ctxField;
+            document.getElementById('ctx-field-val').textContent = dict.ctxFieldVal;
+            document.getElementById('ctx-fluid-lbl').textContent = dict.ctxFluid;
+            document.getElementById('ctx-fluid-val').textContent = dict.ctxFluidVal;
+            document.getElementById('ctx-simops-lbl').textContent = dict.ctxSimops;
+            document.getElementById('ctx-simops-val').textContent = dict.ctxSimopsVal;
+            document.getElementById('ctx-h2s-lbl').textContent = dict.ctxH2s;
+
+            document.getElementById('card-barriers-title').textContent = dict.cardBarriersTitle;
+            document.getElementById('bar-ptw').textContent = dict.barPtw;
+            document.getElementById('bar-gas').textContent = dict.barGas;
+            document.getElementById('bar-torque').textContent = dict.barTorque;
+            document.getElementById('bar-esd').textContent = dict.barEsd;
+
+            // Interactive Hoist Area Labels
+            document.getElementById('anatomy-title').textContent = dict.anatomyTitle;
+            document.getElementById('anatomy-subtitle').textContent = dict.anatomySubtitle;
+            document.getElementById('anatomy-click-notice').textContent = dict.anatomyClickNotice;
+            document.getElementById('anatomy-box-title').textContent = dict.anatomyBoxTitle;
+            document.getElementById('anatomy-box-desc').textContent = dict.anatomyBoxDesc;
+            document.getElementById('anatomy-lbl-component').textContent = dict.anatomyLblComp;
+            document.getElementById('anatomy-lbl-hazards').textContent = dict.anatomyLblHazards;
+            document.getElementById('anatomy-lbl-controls').textContent = dict.anatomyLblControls;
+            document.getElementById('anatomy-lbl-standard').textContent = dict.anatomyLblStandard;
+
+            // HEMP Register Labels
+            document.getElementById('hemp-title').textContent = dict.hempTitle;
+            document.getElementById('hemp-subtitle').textContent = dict.hempSubtitle;
+            document.getElementById('hemp-search-input').placeholder = dict.hempSearchPlaceholder;
+            document.getElementById('opt-all-categories').textContent = dict.hempAllCat;
+            document.getElementById('opt-cat-simops').textContent = dict.hempCatSimops;
+            document.getElementById('opt-cat-mech').textContent = dict.hempCatMech;
+            document.getElementById('opt-cat-chem').textContent = dict.hempCatChem;
+            
+            document.getElementById('tbl-col-id').textContent = dict.tblColId;
+            document.getElementById('tbl-col-activity').textContent = dict.tblColActivity;
+            document.getElementById('tbl-col-hazard').textContent = dict.tblColHazard;
+            document.getElementById('tbl-col-consequences').textContent = dict.tblColConsequences;
+            document.getElementById('tbl-col-barriers').textContent = dict.tblColBarriers;
+            document.getElementById('tbl-col-recovery').textContent = dict.tblColRecovery;
+            document.getElementById('tbl-col-risk').textContent = dict.tblColRisk;
+
+            // Bowtie Labels
+            document.getElementById('bowtie-title').textContent = dict.bowtieTitle;
+            document.getElementById('bowtie-subtitle').textContent = dict.bowtieSubtitle;
+            document.getElementById('bt-lbl-threats').textContent = dict.btThreats || "Threats (Direct Causes)";
+            document.getElementById('bt-t1-title').textContent = dict.btT1Title;
+            document.getElementById('bt-t1-desc').textContent = dict.btT1Desc;
+            document.getElementById('bt-t2-title').textContent = dict.btT2Title;
+            document.getElementById('bt-t2-desc').textContent = dict.btT2Desc;
+            document.getElementById('bt-t3-title').textContent = dict.btT3Title;
+            document.getElementById('bt-t3-desc').textContent = dict.btT3Desc;
+            document.getElementById('bt-threat-footer').textContent = dict.btThreatFooter;
+            document.getElementById('bt-top-badge').textContent = dict.btTopBadge;
+            document.getElementById('bt-top-title').textContent = dict.btTopTitle;
+            document.getElementById('bt-top-desc').textContent = dict.btTopDesc;
+            document.getElementById('bt-lbl-consequences').textContent = dict.btLblConseq;
+            document.getElementById('bt-c1-title').textContent = dict.btC1Title;
+            document.getElementById('bt-c1-desc').textContent = dict.btC1Desc;
+            document.getElementById('bt-c2-title').textContent = dict.btC2Title;
+            document.getElementById('bt-c2-desc').textContent = dict.btC2Desc;
+            document.getElementById('bt-c3-title').textContent = dict.btC3Title;
+            document.getElementById('bt-c3-desc').textContent = dict.btC3Desc;
+            document.getElementById('bt-conseq-footer').textContent = dict.btConseqFooter;
+            document.getElementById('bt-sim-title').textContent = dict.btSimTitle;
+            document.getElementById('bt-sim-prev-title').textContent = dict.btSimPrevTitle;
+            document.getElementById('bt-b1-title').textContent = dict.btB1Title;
+            document.getElementById('bt-b1-desc').textContent = dict.btB1Desc;
+            document.getElementById('bt-b2-title').textContent = dict.btB2Title;
+            document.getElementById('bt-b2-desc').textContent = dict.btB2Desc;
+            document.getElementById('bt-status-active').textContent = dict.btStatusActive;
+            document.getElementById('bt-status-active2').textContent = dict.btStatusActive;
+            document.getElementById('bt-status-active3').textContent = dict.btStatusActive;
+            document.getElementById('bt-status-active4').textContent = dict.btStatusActive;
+            document.getElementById('bt-sim-rec-title').textContent = dict.btSimRecTitle;
+            document.getElementById('bt-b3-title').textContent = dict.btB3Title;
+            document.getElementById('bt-b3-desc').textContent = dict.btB3Desc;
+            document.getElementById('bt-b4-title').textContent = dict.btB4Title;
+            document.getElementById('bt-b4-desc').textContent = dict.btB4Desc;
+
+            // MOPO Labels
+            document.getElementById('mopo-title').textContent = dict.mopoTitle;
+            document.getElementById('mopo-subtitle').textContent = dict.mopoSubtitle;
+            document.getElementById('mopo-key-title').textContent = dict.mopoKeyTitle;
+            document.getElementById('mopo-k1-title').textContent = dict.mopoK1Title;
+            document.getElementById('mopo-k1-desc').textContent = dict.mopoK1Desc;
+            document.getElementById('mopo-k2-title').textContent = dict.mopoK2Title;
+            document.getElementById('mopo-k2-desc').textContent = dict.mopoK2Desc;
+            document.getElementById('mopo-k3-title').textContent = dict.mopoK3Title;
+            document.getElementById('mopo-k3-desc').textContent = dict.mopoK3Desc;
+            document.getElementById('mopo-grid-title').textContent = dict.mopoGridTitle;
+            
+            document.getElementById('mopo-col-activity').textContent = dict.mopoColActivity;
+            document.getElementById('mopo-col-w1').textContent = dict.mopoColW1;
+            document.getElementById('mopo-col-w2').textContent = dict.mopoColW2;
+            document.getElementById('mopo-col-h2s').textContent = dict.mopoColH2s;
+            document.getElementById('mopo-col-night').textContent = dict.mopoColNight;
+            
+            document.getElementById('mopo-lbl-cond').textContent = dict.mopoLblCond;
+            document.getElementById('mopo-lbl-cond2').textContent = dict.mopoLblCond;
+            document.getElementById('mopo-lbl-cond3').textContent = dict.mopoLblCond;
+            document.getElementById('mopo-lbl-cond4').textContent = dict.mopoLblCond;
+            document.getElementById('mopo-lbl-susp').textContent = dict.mopoLblSusp;
+            document.getElementById('mopo-lbl-susp2').textContent = dict.mopoLblSusp;
+            document.getElementById('mopo-lbl-susp3').textContent = dict.mopoLblSusp;
+            document.getElementById('mopo-lbl-susp4').textContent = dict.mopoLblSusp;
+            document.getElementById('mopo-lbl-susp5').textContent = dict.mopoLblSusp;
+            document.getElementById('mopo-lbl-susp6').textContent = dict.mopoLblSusp;
+            document.getElementById('mopo-lbl-susp7').textContent = dict.mopoLblSusp;
+            document.getElementById('mopo-lbl-susp8').textContent = dict.mopoLblSusp;
+            document.getElementById('mopo-lbl-normal').textContent = dict.mopoLblNormal;
+            document.getElementById('mopo-lbl-normal2').textContent = dict.mopoLblNormal;
+            document.getElementById('mopo-lbl-normal3').textContent = dict.mopoLblNormal;
+            document.getElementById('mopo-lbl-normal4').textContent = dict.mopoLblNormal;
+            
+            document.getElementById('mopo-r1-act').textContent = dict.mopoR1Act;
+            document.getElementById('mopo-r2-act').textContent = dict.mopoR2Act;
+            document.getElementById('mopo-r3-act').textContent = dict.mopoR3Act;
+            document.getElementById('mopo-r4-act').textContent = dict.mopoR4Act;
+
+            // Emergency Labels
+            document.getElementById('emergency-title').textContent = dict.emergencyTitle;
+            document.getElementById('emergency-subtitle').textContent = dict.emergencySubtitle;
+            document.getElementById('ep-step1-num').textContent = dict.epStep1Num;
+            document.getElementById('ep-step1-title').textContent = dict.epStep1Title;
+            document.getElementById('ep-step1-desc').textContent = dict.epStep1Desc;
+            document.getElementById('ep-step2-num').textContent = dict.epStep2Num;
+            document.getElementById('ep-step2-title').textContent = dict.epStep2Title;
+            document.getElementById('ep-step2-desc').textContent = dict.epStep2Desc;
+            document.getElementById('ep-step3-num').textContent = dict.epStep3Num;
+            document.getElementById('ep-step3-title').textContent = dict.epStep3Title;
+            document.getElementById('ep-step3-desc').textContent = dict.epStep3Desc;
+            document.getElementById('ep-step4-num').textContent = dict.epStep4Num;
+            document.getElementById('ep-step4-title').textContent = dict.epStep4Title;
+            document.getElementById('ep-step4-desc').textContent = dict.epStep4Desc;
+            
+            document.getElementById('ep-cnt-title').textContent = dict.epCntTitle;
+            document.getElementById('ep-cnt-r1-lbl').textContent = dict.epCntR1Lbl;
+            document.getElementById('ep-cnt-r1-val').textContent = dict.epCntR1Val;
+            document.getElementById('ep-cnt-r2-lbl').textContent = dict.epCntR2Lbl;
+            document.getElementById('ep-cnt-r2-val').textContent = dict.epCntR2Val;
+            document.getElementById('ep-cnt-r3-lbl').textContent = dict.epCntR3Lbl;
+            document.getElementById('ep-cnt-r3-val').textContent = dict.epCntR3Val;
+            
+            document.getElementById('ep-roles-title').textContent = dict.epRolesTitle;
+            document.getElementById('ep-role-tool-title').textContent = dict.epRoleToolTitle;
+            document.getElementById('ep-role-tool-desc').textContent = dict.epRoleToolDesc;
+            document.getElementById('ep-role-hse-title').textContent = dict.epRoleHseTitle;
+            document.getElementById('ep-role-hse-desc').textContent = dict.epRoleHseDesc;
+            document.getElementById('ep-role-crew-title').textContent = dict.epRoleCrewTitle;
+            document.getElementById('ep-role-crew-desc').textContent = dict.epRoleCrewDesc;
+
+            // Footer
+            document.getElementById('footer-designed-label').textContent = dict.footerLabel;
+            document.getElementById('footer-designer').textContent = dict.footerDesigner;
+            document.getElementById('footer-disclaimer').textContent = dict.footerDisclaimer;
+        }
+
+        // 8. Tab Navigation Controller
+        function switchTab(tabId) {
+            currentTab = tabId;
+            
+            // Toggle active classes on Navigation buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2.5 rounded-lg font-bold text-sm transition-all duration-200 flex items-center gap-2 text-slate-400 hover:text-slate-100 hover:bg-slate-900";
+            });
+            
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "tab-btn px-4 py-2.5 rounded-lg font-bold text-sm transition-all duration-200 flex items-center gap-2 bg-oilgold-600 text-white shadow-lg shadow-oilgold-600/10";
+            }
+
+            // Hide/Show content blocks
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+                content.classList.remove('block');
+            });
+            
+            const activeContent = document.getElementById(`content-${tabId}`);
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+                activeContent.classList.add('block');
+            }
+        }
+
+        // 9. Interactive Rig Anatomy Picker
+        let lastSelectedAnatomyId = null;
+        function selectAnatomy(componentId) {
+            lastSelectedAnatomyId = componentId;
+            const data = anatomyData[componentId];
+            if (!data) return;
+
+            // Hide placeholder and reveal actual data container with animation
+            document.getElementById('anatomy-placeholder').classList.add('hidden');
+            const realContent = document.getElementById('anatomy-real-content');
+            realContent.classList.remove('hidden');
+
+            // Set content depending on active language
+            document.getElementById('anatomy-comp-title').textContent = data.title[currentLanguage];
+            document.getElementById('anatomy-comp-hazards').textContent = data.hazards[currentLanguage];
+            document.getElementById('anatomy-comp-controls').textContent = data.controls[currentLanguage];
+            document.getElementById('anatomy-comp-standard').textContent = data.standard;
+            document.getElementById('anatomy-comp-frequency').textContent = data.frequency[currentLanguage];
+
+            // Change icon indicator based on item selected
+            const iconContainer = document.getElementById('anatomy-icon-container');
+            if (componentId === 'bop') {
+                iconContainer.className = "p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-xl";
+                iconContainer.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else if (componentId === 'gassensors') {
+                iconContainer.className = "p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-500 text-xl";
+                iconContainer.innerHTML = '<i class="fa-solid fa-mask-ventilator"></i>';
+            } else {
+                iconContainer.className = "p-3 bg-oilgold-500/10 border border-oilgold-500/20 rounded-xl text-oilgold-400 text-xl";
+                iconContainer.innerHTML = '<i class="fa-solid fa-oil-well"></i>';
+            }
+        }
+
+        // 10. Risk Register Dynamic Search & Category Filtering
+        function renderHempRegister() {
+            const tbody = document.getElementById('hemp-tbody');
+            tbody.innerHTML = ""; // Clear active rows
+
+            hempDatabase.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-900/40 transition-all-300";
+                tr.setAttribute('data-category', item.category);
+
+                // Determine risk tag styling
+                let riskBadge = "";
+                if (item.risk === "Low") {
+                    riskBadge = `<span class="px-2.5 py-1 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded-full font-extrabold text-xs">Low (منخفض)</span>`;
+                } else if (item.risk === "Medium") {
+                    riskBadge = `<span class="px-2.5 py-1 bg-amber-500/15 text-amber-500 border border-amber-500/30 rounded-full font-extrabold text-xs">Medium (متوسط)</span>`;
+                } else {
+                    riskBadge = `<span class="px-2.5 py-1 bg-red-500/15 text-red-500 border border-red-500/30 rounded-full font-extrabold text-xs">High (مرتفع)</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="p-4 font-mono text-xs text-oilgold-400 font-bold">${item.id}</td>
+                    <td class="p-4 font-extrabold text-slate-100">${item.activity[currentLanguage]}</td>
+                    <td class="p-4 text-xs leading-relaxed max-w-[200px]">${item.hazard[currentLanguage]}</td>
+                    <td class="p-4 text-xs text-red-400 leading-relaxed max-w-[200px]">${item.consequences[currentLanguage]}</td>
+                    <td class="p-4 text-xs text-emerald-400 leading-relaxed max-w-[250px]">${item.barriers[currentLanguage]}</td>
+                    <td class="p-4 text-xs text-slate-400 leading-relaxed max-w-[200px]">${item.recovery[currentLanguage]}</td>
+                    <td class="p-4 text-center">${riskBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterHempRegister() {
+            const searchValue = document.getElementById('hemp-search-input').value.toLowerCase();
+            const categoryValue = document.getElementById('hemp-filter-category').value;
+            const rows = document.querySelectorAll('#hemp-tbody tr');
+
+            rows.forEach(row => {
+                const activityText = row.cells[1].textContent.toLowerCase();
+                const hazardText = row.cells[2].textContent.toLowerCase();
+                const rowCategory = row.getAttribute('data-category');
+
+                const matchesSearch = activityText.includes(searchValue) || hazardText.includes(searchValue);
+                const matchesCategory = categoryValue === 'all' || rowCategory === categoryValue;
+
+                if (matchesSearch && matchesCategory) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+
